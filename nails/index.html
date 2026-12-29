@@ -217,15 +217,17 @@ function drawHand(c,hand,ox,oy,s,opt){opt=opt||{};
   /* soft outline pass */
   c.strokeStyle=rgba(ol.indexOf('rgb')===0?'#8a5a48':ol,0.5); c.strokeStyle=ol; c.globalAlpha=0.55; c.lineWidth=1.4;
   for(i=0;i<5;i++){fingerPath(c,FS[i]); c.stroke();} palmPath(c); c.stroke(); c.globalAlpha=1;
-  function shadeF(F){var px=-F.dy, py=F.dx, mx=F.bx+F.dx*F.len*0.5, my=F.by+F.dy*F.len*0.5;
+  function shadeF(F){var px=-F.dy, py=F.dx, sx=F.bx+F.dx*4, sy=F.by+F.dy*4;
     c.save(); fingerPath(c,F); c.clip();
-    var fg=c.createLinearGradient(mx-px*F.fw*0.55,my-py*F.fw*0.55,mx+px*F.fw*0.55,my+py*F.fw*0.55); fg.addColorStop(0,'rgba(0,0,0,0.09)'); fg.addColorStop(0.4,'rgba(255,255,255,0.12)'); fg.addColorStop(1,'rgba(0,0,0,0.09)');
-    var fade=c.createLinearGradient(F.bx,F.by,F.bx+F.dx*F.fw*1.2,F.by+F.dy*F.fw*1.2); c.fillStyle=fg; c.globalAlpha=1; c.fillRect(-20,-20,140,180);
-    var bl=c.createRadialGradient(F.tx-F.dx*F.tw*0.6,F.ty-F.dy*F.tw*0.6,0.5,F.tx-F.dx*F.tw*0.6,F.ty-F.dy*F.tw*0.6,F.tw*1.3); bl.addColorStop(0,'rgba(255,110,110,0.16)'); bl.addColorStop(1,'rgba(255,110,110,0)'); c.fillStyle=bl; c.fillRect(-20,-20,140,180);
+    /* only shade the part of the finger above where it joins the hand */
+    c.beginPath(); c.moveTo(sx+px*30,sy+py*30); c.lineTo(sx+px*30+F.dx*90,sy+py*30+F.dy*90); c.lineTo(sx-px*30+F.dx*90,sy-py*30+F.dy*90); c.lineTo(sx-px*30,sy-py*30); c.closePath(); c.clip();
+    c.strokeStyle='rgba(90,40,30,0.05)'; c.lineWidth=F.fw*0.34; fingerPath(c,F); c.stroke();
+    c.strokeStyle='rgba(255,255,255,0.07)'; c.lineWidth=F.fw*0.3; c.lineCap='round'; c.beginPath(); c.moveTo(sx+F.dx*6-px*F.fw*0.08,sy+F.dy*6-py*F.fw*0.08); c.lineTo(F.tx-F.dx*F.tw*1.4-px*F.fw*0.08,F.ty-F.dy*F.tw*1.4-py*F.fw*0.08); c.stroke();
+    var bl=c.createRadialGradient(F.tx-F.dx*F.tw*0.6,F.ty-F.dy*F.tw*0.6,0.5,F.tx-F.dx*F.tw*0.6,F.ty-F.dy*F.tw*0.6,F.tw*1.3); bl.addColorStop(0,'rgba(255,110,110,0.14)'); bl.addColorStop(1,'rgba(255,110,110,0)'); c.fillStyle=bl; c.fillRect(-20,-20,140,180);
     c.restore();}
   c.fillStyle=sk; fingerPath(c,FS[0]); c.fill(); shadeF(FS[0]);
   c.fillStyle=sk; palmPath(c); c.fill();
-  var pg=c.createLinearGradient(19,0,81,0); pg.addColorStop(0,'rgba(0,0,0,0.07)'); pg.addColorStop(0.45,'rgba(255,255,255,0.10)'); pg.addColorStop(1,'rgba(0,0,0,0.09)'); c.fillStyle=pg; palmPath(c); c.fill();
+  c.save(); palmPath(c); c.clip(); c.strokeStyle='rgba(90,40,30,0.06)'; c.lineWidth=7; palmPath(c); c.stroke(); var pg=c.createRadialGradient(52,92,2,52,92,34); pg.addColorStop(0,'rgba(255,255,255,0.12)'); pg.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=pg; c.fillRect(0,40,110,120); c.restore();
   for(i=1;i<5;i++){c.fillStyle=sk; fingerPath(c,FS[i]); c.fill(); shadeF(FS[i]);}
   for(i=0;i<5;i++){F=FS[i]; var px=-F.dy, py=F.dx;
     if(i>0){c.strokeStyle=rgba('#7a3e2a',0.13); c.lineWidth=0.5; for(var q=0;q<2;q++){var t=F.tw*(1.9+q*1.5), cx2=F.tx-F.dx*t, cy2=F.ty-F.dy*t, k1=F.tw*0.26; c.beginPath(); c.moveTo(cx2-px*k1,cy2-py*k1); c.quadraticCurveTo(cx2+F.dx*0.7,cy2+F.dy*0.7,cx2+px*k1,cy2+py*k1); c.stroke();}}}
@@ -247,10 +249,14 @@ function drawHand(c,hand,ox,oy,s,opt){opt=opt||{};
     c.save(); c.translate(rx,ry); c.rotate(F.a); var rgd=c.createLinearGradient(-F.fw/2,0,F.fw/2,0); rgd.addColorStop(0,shade(R.c,-0.4)); rgd.addColorStop(0.4,shade(R.c,0.5)); rgd.addColorStop(1,shade(R.c,-0.35));
     c.fillStyle=rgd; rrect(c,-F.fw*0.52-0.5,-1.5,F.fw*1.04+1,3,1.4); c.fill(); if(R.g){drawGemRaw(c,R.g,0,-0.6,2.9);} c.restore();}
   /* bracelet */
-  if(hand.br>=0){var B=BRACE[hand.br%BRACE.length]; c.save(); var by=136;
-    if(B.t==='chain'){c.strokeStyle=shade(B.c,-0.3); c.lineWidth=0.9; for(var bx=35;bx<70;bx+=3.2){c.fillStyle=B.c; c.beginPath(); c.ellipse?c.ellipse(bx,by+Math.sin(bx*0.08)*0.6,2,1.3,0,0,PI*2):c.arc(bx,by,1.6,0,PI*2); c.fill(); c.stroke();}
-      c.fillStyle=B.c; heartP(c,52,by+5,2.6); c.fill(); c.stroke();}
-    else {for(var bx2=36,ii=0;bx2<69;bx2+=4.2,ii++){var bc=B.t==='rainbow'?RAINBOW[ii%6]:(B.t==='pearl'?B.c:(ii%2?B.c:'#ffffff')); var bgd=c.createRadialGradient(bx2-0.8,by-0.8,0.2,bx2,by,2.6); bgd.addColorStop(0,'#fff'); bgd.addColorStop(0.4,bc); bgd.addColorStop(1,shade(bc,-0.35)); c.fillStyle=bgd; c.beginPath(); c.arc(bx2,by+Math.sin(bx2*0.07),2.3,0,PI*2); c.fill();}}
+  if(hand.br>=0){var B=BRACE[hand.br%BRACE.length], x0=34.2, x1=69.6, by0=135, sag=3.2, n=B.t==='chain'?13:9, k;
+    function bp(t){return {x:x0+(x1-x0)*t, y:by0+Math.sin(t*PI)*sag};}
+    c.save(); palmPath(c); c.clip();
+    c.strokeStyle='rgba(90,40,30,0.18)'; c.lineWidth=2.4; c.beginPath(); for(k=0;k<=20;k++){var q=bp(k/20); if(k)c.lineTo(q.x,q.y+1.6); else c.moveTo(q.x,q.y+1.6);} c.stroke();
+    if(B.t==='chain'){c.lineWidth=0.7; for(k=0;k<=n;k++){var q2=bp(k/n), ang=Math.cos(k/n*PI)*0.25; c.save(); c.translate(q2.x,q2.y); c.rotate(ang+(k%2?PI/2:0)); var cg=c.createLinearGradient(-1.6,-1,1.6,1); cg.addColorStop(0,shade(B.c,0.5)); cg.addColorStop(1,shade(B.c,-0.35)); c.strokeStyle=cg; c.beginPath(); if(c.ellipse) c.ellipse(0,0,k%2?1.2:1.7,k%2?1.7:1.2,0,0,PI*2); else c.arc(0,0,1.4,0,PI*2); c.lineWidth=0.9; c.stroke(); c.restore();}
+      var hq=bp(0.5); c.restore(); c.save(); c.strokeStyle=shade(B.c,-0.3); c.lineWidth=0.4; var hg=c.createLinearGradient(hq.x-2,hq.y,hq.x+2,hq.y+5); hg.addColorStop(0,shade(B.c,0.5)); hg.addColorStop(1,B.c); c.fillStyle=hg; heartP(c,hq.x,hq.y+4.2,2.2); c.fill(); c.stroke(); c.restore(); c.save();}
+    else {var rr=(x1-x0)/(n*2)*1.02; for(k=0;k<n;k++){var q3=bp((k+0.5)/n), bc=B.t==='rainbow'?RAINBOW[k%6]:(B.t==='pearl'?B.c:(k%2?B.c:'#ffffff'));
+      var bgd=c.createRadialGradient(q3.x-rr*0.35,q3.y-rr*0.4,rr*0.1,q3.x,q3.y,rr*1.05); bgd.addColorStop(0,'#ffffff'); bgd.addColorStop(0.45,bc); bgd.addColorStop(1,shade(bc,-0.3)); c.fillStyle=bgd; c.beginPath(); c.arc(q3.x,q3.y,rr,0,PI*2); c.fill(); c.strokeStyle='rgba(0,0,0,0.12)'; c.lineWidth=0.3; c.stroke();}}
     c.restore();}
   c.restore();}
 function drawGemRaw(c,col,x,y,s){var g=c.createRadialGradient(x-s*0.3,y-s*0.3,s*0.05,x,y,s); g.addColorStop(0,'#fff'); g.addColorStop(0.4,col); g.addColorStop(1,shade(col,-0.45)); c.fillStyle=g; c.beginPath(); c.moveTo(x,y-s*0.7); c.lineTo(x+s*0.6,y); c.lineTo(x,y+s*0.55); c.lineTo(x-s*0.6,y); c.closePath(); c.fill();}
