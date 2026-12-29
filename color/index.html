@@ -1047,5 +1047,9 @@ requestAnimationFrame(frame);
 var sa=window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
 var b=document.getElementById('a2hs'); if(!sa&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){b.style.display='block';
 function h(e){e.stopPropagation();b.style.display='none';} document.getElementById('a2hsx').addEventListener('click',h); document.getElementById('a2hsx').addEventListener('touchend',h); setTimeout(function(){b.style.display='none'},12000);}}catch(e){}})();</script>
+<script>(function(){try{if(!('serviceWorker' in navigator)||!window.caches) return;
+function t(m,c){var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:'+c+';color:#fff;font:700 16px -apple-system,Helvetica,sans-serif;padding:10px 18px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none';document.body.appendChild(d);setTimeout(function(){d.parentNode&&d.parentNode.removeChild(d);},4000);return d;}
+function chk(n){caches.match(location.href.split('#')[0],{ignoreSearch:true}).then(function(r){if(r){t('\u2713 Ready to play offline','#2e7d32');}else if(n<20){if(n===0) t('Saving for offline\u2026 keep Wi-Fi on','#6a1b9a'); setTimeout(function(){chk(n+1);},1500);}else{t('Not saved yet \u2013 reopen on Wi-Fi','#c62828');}}).catch(function(){});}
+if(navigator.onLine) setTimeout(function(){chk(0);},1500);}catch(e){}})();</script>
 </body>
 </html>
